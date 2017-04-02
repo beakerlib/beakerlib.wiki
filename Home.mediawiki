@@ -1,3 +1,11 @@
 Welcome to the beakerlib wiki!
 
+After fedorahosted.org got shut down this became the official new home for this project.
+
+BeakerLib is a shell-level integration testing library, providing
+convenient functions which simplify writing, running and analysis of
+integration and blackbox tests.
+
+
+
 This page needs to be recreated. For now I'm putting here just [[man|man pages]].
