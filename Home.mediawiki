@@ -6,6 +6,9 @@ BeakerLib is a shell-level integration testing library, providing
 convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
+== News ==
+* rename initiative [https://public.etherpad-mozilla.org/p/beakerlib-rename discussion pad]
+
 
 == Documentation ==
 Manual pages which are also distributed within the Fedora package can be found [[man|here]]
