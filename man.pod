@@ -128,8 +128,8 @@ Print the content of the journal in pretty text format.
 
 =item --full-journal
 
-With this option, additional items like some HW information
-will be printed in the journal.
+The options is now deprecated, has no effect and will be removed in one
+of future versions.
 
 =back
 
@@ -176,12 +176,14 @@ Example:
 =head3 rlGetTestState
 
 Returns number of failed asserts in so far, 255 if there are more then 255 failures.
+The precise number is set to ECODE variable.
 
     rlGetTestState
 
 =head3 rlGetPhaseState
 
 Returns number of failed asserts in current phase so far, 255 if there are more then 255 failures.
+The precise number is set to ECODE variable.
 
     rlGetPhaseState
 
@@ -677,7 +679,57 @@ Integer value.
 
 =back
 
-Returns 0 and asserts PASS when C<value1 E<gt>= value2>.
+Returns 0 and asserts PASS when C<value1 E<ge>= value2>.
+
+
+=head3 rlAssertLesser
+
+Assertion checking whether first parameter is lesser than the second one.
+
+    rlAssertLesser comment value1 value2
+
+=over
+
+=item comment
+
+Short test summary, e.g. "Test whether there are running more instances of program."
+
+=item value1
+
+Integer value.
+
+=item value2
+
+Integer value.
+
+=back
+
+Returns 0 and asserts PASS when C<value1 E<le> value2>.
+
+
+=head3 rlAssertLesserOrEqual
+
+Assertion checking whether first parameter is lesser or equal to the second one.
+
+    rlAssertLesserOrEqual comment value1 value2
+
+=over
+
+=item comment
+
+Short test summary (e.g. "There should present at least one...")
+
+=item value1
+
+Integer value.
+
+=item value2
+
+Integer value.
+
+=back
+
+Returns 0 and asserts PASS when C<value1 E<le>= value2>.
 
 
 =head2 File Asserts
@@ -821,7 +873,7 @@ Returns 0 and asserts PASS when C<file1> and C<file2> do not differ.
 Run command with optional comment and make sure its exit code
 matches expectations.
 
-    rlRun [-t] [-l] [-c] [-s] command [status[,status...]] [comment]
+    rlRun [-t] [-l] [-c] [-s] command [status[,status...] [comment]]
 
 =over
 
@@ -1242,6 +1294,143 @@ satisfied or number of unsatisfied requirements.
 
 
 
+=head3 rlAssertRequired
+
+Ensures that all Requires, specified in beakerlib-style beaker-wizard layout
+Makefile, are installed.
+
+    rlAssertRequired
+
+Prints out a verbose list of installed/missing packages during operation.
+
+Returns 0 if all required packages are installed, 1 if one
+or more packages are missing or if no Makefile is present.
+
+
+=head2 Getting RPMs
+
+=head3 Download methods
+
+Functions handling rpm downloading/installing can use more methods for actual
+download of the rpm.
+
+Currently there are two download methonds available:
+
+=over
+
+=item direct
+
+Use use dirct download from build system (brew).
+
+=item yum
+
+Use yumdownloader.
+
+=back
+
+The methods and their order are defined by BEAKERLIB_RPM_DOWNLOAD_METHODS
+variable as space separated list. By default it is 'direct yum'. This can be
+overridden by user.
+There may be done also additions  or changes to the original value,
+e.g. BEAKERLIB_RPM_DOWNLOAD_METHODS='yum ${BEAKERLIB_RPM_DOWNLOAD_METHODS/yum/}'
+
+=head3
+
+Beakerlib is prepared for more Koji-based sources of packages while usigng
+direct download method. By default packages are fetched from Koji, particularly
+from https://kojipkgs.fedoraproject.org/packages.
+
+
+=head3 rlRpmInstall
+
+Try to install specified package from local Red Hat sources.
+
+    rlRpmInstall [--quiet] package version release arch
+
+=over
+
+=item --quiet
+
+Make the download and the install process be quiet.
+
+=item package
+
+Package name like C<kernel>
+
+=item version
+
+Package version like C<2.6.25.6>
+
+=item release
+
+Package release like C<55.fc9>
+
+=item arch
+
+Package arch like C<i386>
+
+=back
+
+Returns 0 if specified package was installed succesfully.
+
+
+=head3 rlRpmDownload
+
+Try to download specified package.
+
+    rlRpmDownload [--quiet] {package version release arch|N-V-R.A}
+    rlRpmDownload [--quiet] --source {package version release|N-V-R}
+
+=over
+
+=item --quiet
+
+Make the download process be quiet.
+
+=item package
+
+Package name like C<kernel>
+
+=item version
+
+Package version like C<2.6.25.6>
+
+=item release
+
+Package release like C<55.fc9>
+
+=item arch
+
+Package arch like C<i386>
+
+=back
+
+Returns 0 if specified package was downloaded succesfully.
+
+
+=head3 rlFetchSrcForInstalled
+
+Tries various ways to download source rpm for specified installed rpm.
+
+    rlFetchSrcForInstalled [--quiet] package
+
+=over
+
+=item --quiet
+
+Make the download process be quiet.
+
+=item package
+
+Installed package name like C<kernel>. It accepts in-direct names.
+Eg for the package name C<krb5-libs> will the function download
+the C<krb5> source rpm.
+
+=back
+
+Returns 0 if the source package was succesfully downloaded.
+
+
 
 
 =head2 Mounting
@@ -1357,7 +1546,7 @@ the mountpoint uses all the given options.
 
 =head3 rlHash, rlUnhash
 
-Hashes/Unhashes given string.
+Hashes/Unhashes given string and prints the result to stdout.
 
     rlHash [--decode] [--algorithm HASH_ALG] --stdin|STRING
     rlUnhash [--algorithm HASH_ALG] --stdin|STRING
@@ -1390,10 +1579,6 @@ String to be hashed/unhashed.
 =back
 
 Returns 0 if success.
-
-=head4 Example with --clean:
-
-    hash=rlHash "text"
 
 
 =head2 Backup and Restore
@@ -2087,6 +2272,48 @@ names for different RHEL versions:
 
 =for comment beakerlib-manual-footer
 
+=head1 OUTPUT FILES
+
+Location of test results related output files can be configured by setting BEAKERLIB_DIR variable before running the test. If it is not set, temporary directory is created.
+
+=head2 journal.txt
+
+Journal in human readable form.
+
+=head2 journal.xml
+
+Journal in XML format, requires python. This dependency can be avoided if the test is run with variable BEAKERLIB_JOURNAL set to 0 in which case journal.xml is not created.
+
+=head3 XSLT
+
+XML journal can be transformed through XSLT template. Which template is used is configurable by setting BEAKERLIB_JOURNAL variable. Value can be either filename in which case beakerlib will try to use $INSTALL_DIR/xslt-template/$filename (e.g.: /usr/share/beakerlib/xstl-templates/xunit.xsl) or it can be path to a template anywhere on the system.
+
+=head2 TestResults
+
+Overall results of the test in a 'sourceable' form. Each line contains a pair VAR=VALUE. All variable names have 'TESTRESULT_' prefix.
+
+=head3 List of variables:
+
+TESTRESULT_RESULT_STRING - Result of the test in a string, e.g.: PASS, FAIL, WARN.
+
+TESTRESULT_RESULT_ECODE - Result of the test as an integer, 0 equals to PASS.
+
+TESTRESULT_PHASES_PASSED - Number of phases that ended with PASS.
+
+TESTRESULT_PHASES_FAILED - Number of phases that ended with non-PASS result.
+
+TESTRESULT_PHASES_SKIPPED - Number of skipped phases.
+
+TESTRESULT_ASSERTS_FAILED - Number of asserts that ended with non-PASS result in the whole test.
+
+TESTRESULT_STARTTIME - Time when test started in seconds since epoch.
+
+TESTRESULT_ENDTIME - Time when test ended in seconds since epoch.
+
+TESTRESULT_DURATION - Duration of the test run in seconds.
+
+TESTRESULT_BEAKERLIB_DIR - Directory with test results files.
+
 =head1 EXAMPLES
 
 =head2 Simple
@@ -2257,15 +2484,19 @@ https://github.com/rh-lab-q/bkrdoc
 
 =item Project Page
 
-https://fedorahosted.org/beakerlib/
+https://github.com/beakerlib/beakerlib
 
 =item Manual
 
-https://fedorahosted.org/beakerlib/wiki/Manual
+https://github.com/beakerlib/beakerlib/wiki/man
 
-=item Reporting bugs
+=item Issues list
 
-https://bugzilla.redhat.com/enter_bug.cgi?product=Fedora&component=beakerlib
+https://github.com/beakerlib/beakerlib/issues
+
+=item Reporting issues
+
+https://github.com/beakerlib/beakerlib/issues/new
 
 =back
 
@@ -2304,6 +2535,10 @@ Martin Kyral <mkyral@redhat.com>
 =item *
 
 Jakub Prokes <jprokes@redhat.com>
+
+=item *
+
+Jakub Heger <jheger@redhat.com>
 
 =back
 
