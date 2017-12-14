@@ -1,4 +1,4 @@
-= BeakerLib =
+# BeakerLib
 
 After fedorahosted.org got shut down this became the official new home for this project.
 
@@ -6,7 +6,7 @@ BeakerLib is a shell-level integration testing library, providing
 convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
-== News ==
+## News
 
 * 2017-12-14
   * new version [beakerlib-1.17.2](https://github.com/beakerlib/beakerlib/releases/tag/beakerlib-1.17.2) ready
@@ -24,10 +24,10 @@ integration and blackbox tests.
   * rename initiative [discussion pad](https://public.etherpad-mozilla.org/p/beakerlib-rename)
 
 
-== Documentation ==
+## Documentation
 Manual pages which are also distributed within the Fedora package can be found [[man|here]]
 
-== Bugs ==
+## Bugs
 [List of open bugs](https://bugzilla.redhat.com/buglist.cgi?bug_status=NEW&bug_status=ASSIGNED&bug_status=POST&bug_status=MODIFIED&bug_status=ON_DEV&bug_status=ON_QA&bug_status=VERIFIED&bug_status=RELEASE_PENDING&component=beakerlib&list_id=8030834&product=Fedora)
 
 If you face and issue for which is not open a bug already you can proceed:<BR>
