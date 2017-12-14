@@ -7,7 +7,16 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 == News ==
-* rename initiative [https://public.etherpad-mozilla.org/p/beakerlib-rename discussion pad]
+* 2017-12-14
+ new version beakerlib-1.17.2 ready
+    added result file
+    fixes regarding changes IFS
+    improved performance of xml journal processing which contains really big log messages
+    enable nested phases by default
+    fixed pre-phase reports generation
+    other minor fixes and tweaks
+* 2017-10-06
+ rename initiative [https://public.etherpad-mozilla.org/p/beakerlib-rename discussion pad]
 
 
 == Documentation ==
