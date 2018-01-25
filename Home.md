@@ -8,7 +8,7 @@ integration and blackbox tests.
 
 ## News
 
-* 2018-01-25
+### 2018-01-25
   * we need to limit the number of ways how to do reboot in the test,
     therefore we would like to gather your templates of tests with reboot, i.e. the sequence of beakerlib commands and their embedding to conditions, like:
     ```
@@ -23,7 +23,7 @@ integration and blackbox tests.
     ```
     Please put your templates into [this pad](https://public.etherpad-mozilla.org/p/beakerlib-reboot)
 
-* 2017-12-14
+### 2017-12-14
   * new version [beakerlib-1.17.2](https://github.com/beakerlib/beakerlib/releases/tag/beakerlib-1.17.2) ready
     ```
     changelog:
@@ -35,7 +35,7 @@ integration and blackbox tests.
      other minor fixes and tweaks
     ```
 
-* 2017-10-06
+### 2017-10-06
   * rename initiative [discussion pad](https://public.etherpad-mozilla.org/p/beakerlib-rename)
 
 
