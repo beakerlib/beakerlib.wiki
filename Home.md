@@ -15,7 +15,7 @@ integration and blackbox tests.
     if [ "$REBOOTCOUNT" -eq 0 ]; then
       rlPhaseStartSetup 'first phase'
       rlPhaseEnd
-      rhts-reboot
+      reboot; #actual reboot
     else
       rlPhaseStartSetup 'second phase'
       rlPhaseEnd
