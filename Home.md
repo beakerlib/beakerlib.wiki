@@ -8,6 +8,21 @@ integration and blackbox tests.
 
 ## News
 
+* 2018-01-25
+  * we need to limit the number of ways how to do reboot in the test
+    therefore we would like to gather your templates of tests with reboot, e.i. the sequence of beakerlib commands and their embedding to conditions, like:
+    ```
+    if [ "$REBOOTCOUNT" -eq 0 ]; then
+      rlPhaseStartSetup 'first phase'
+      rlPhaseEnd
+      rhts-reboot
+    else
+      rlPhaseStartSetup 'second phase'
+      rlPhaseEnd
+    fi
+    ```
+    Please put your templates into [this pad](https://public.etherpad-mozilla.org/p/beakerlib-reboot)
+
 * 2017-12-14
   * new version [beakerlib-1.17.2](https://github.com/beakerlib/beakerlib/releases/tag/beakerlib-1.17.2) ready
     ```
