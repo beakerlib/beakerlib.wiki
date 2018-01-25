@@ -10,7 +10,7 @@ integration and blackbox tests.
 
 ### 2018-01-25
   * we need to limit the number of ways how to do reboot in the test,
-    therefore we would like to gather your templates of tests with reboot, i.e. the sequence of beakerlib commands and their embedding to conditions, like:
+    therefore we would like to gather examples of tests with reboot, i.e. the sequence of beakerlib commands and their embedding to conditions, like:
     ```
     if [ "$REBOOTCOUNT" -eq 0 ]; then
       rlPhaseStartSetup 'first phase'
