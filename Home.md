@@ -8,6 +8,10 @@ integration and blackbox tests.
 
 ## News
 
+### 2018-01-26
+  * as a part of the journal redesign we also changed the look
+
+    it would be good to have some more opinions on this topic, please comment in [PR23](https://github.com/beakerlib/beakerlib/pull/23)
 ### 2018-01-25
   * we need to limit the number of ways how to do reboot in the test,
     therefore we would like to gather examples of tests with reboot, i.e. the sequence of beakerlib commands and their embedding to conditions, like:
