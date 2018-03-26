@@ -8,6 +8,9 @@ integration and blackbox tests.
 
 ## News
 
+### 2018-03-26
+  * draft of [[roadmap|roadmap]]
+
 ### 2018-01-26
   * as a part of the journal redesign we also changed the look
 
