@@ -7,6 +7,8 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+### 2018-11-20
+  * merged devel into testing branch
 
 ### 2018-03-26
   * draft of [[roadmap|roadmap]]
