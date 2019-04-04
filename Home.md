@@ -8,7 +8,7 @@ integration and blackbox tests.
 
 ## News
 ### 2019-04-04
-  * Released [version 1.18](https://github.com/beakerlib/beakerlib/releases/tag/beakerlib-1.18)
+  * Released [version 1.18](https://github.com/beakerlib/beakerlib/releases/tag/1.18)
 
 ### 2018-11-20
   * merged devel into testing branch
