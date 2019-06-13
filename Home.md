@@ -7,6 +7,10 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+### 2019-06-13
+  * Released [version 1.18.1](https://github.com/beakerlib/beakerlib/releases/tag/1.18.1)
+    * introducing few bug fixes and better alignment to harness API
+
 ### 2019-04-04
   * Released [version 1.18](https://github.com/beakerlib/beakerlib/releases/tag/1.18)
 
