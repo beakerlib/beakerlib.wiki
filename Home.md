@@ -7,6 +7,18 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+### 2021-01-20
+  * Released [version 1.22](https://github.com/beakerlib/beakerlib/releases/tag/1.22)
+    * There is finally a new stable release after a lot time.
+    * ability to parse yaml files including main.fmf and metadata.yaml
+    * ability the use simpler library name - library(foo)
+    * ability to refer library using fmf id - {url: '../foo.git', name: '/'}, meaming the library is n the root folder
+    * ability to put library even deeper in the tree - library(foo/path/to/the/library), {url: '../foo.git', name: '/path/to/the/library'}
+    * better and more consistent search for libraries
+    * docs update
+    * some optimizations
+    * for more info see individual commits
+
 ### 2019-06-13
   * Released [version 1.18.1](https://github.com/beakerlib/beakerlib/releases/tag/1.18.1)
     * introducing few bug fixes and better alignment to harness API
