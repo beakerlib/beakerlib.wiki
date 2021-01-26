@@ -7,6 +7,14 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+### 2021-01-26
+  * Released [version 1.23](https://github.com/beakerlib/beakerlib/releases/tag/1.23)
+    * TestResults state indicator
+    * profiling code
+    * rebased yash to 1.1
+    * fixed rlAssertLesser
+    * fixed failed library load name logging
+
 ### 2021-01-20
   * Released [version 1.22](https://github.com/beakerlib/beakerlib/releases/tag/1.22)
     * There is finally a new stable release after a lot time.
