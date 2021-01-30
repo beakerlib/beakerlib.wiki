@@ -7,6 +7,12 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+### 2021-01-30
+  * Released [version 1.24](https://github.com/beakerlib/beakerlib/releases/tag/1.24)
+    * rlImport --all imports only required libraries, not recommend
+    * implemented chkconfig fallback to systemctl
+    * fixed `make test` test suite execution
+
 ### 2021-01-26
   * Released [version 1.23](https://github.com/beakerlib/beakerlib/releases/tag/1.23)
     * TestResults state indicator
