@@ -7,6 +7,11 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+### 2021-02-09
+  * Released [version 1.25](https://github.com/beakerlib/beakerlib/releases/tag/1.25)
+    * rebased yash to version 1.2, fixes the backtick iterpretation
+    * docs fixes, by Štěpán Němec <snemec@redhat.com>
+
 ### 2021-01-30
   * Released [version 1.24](https://github.com/beakerlib/beakerlib/releases/tag/1.24)
     * rlImport --all imports only required libraries, not recommend
