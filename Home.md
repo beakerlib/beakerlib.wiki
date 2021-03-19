@@ -7,6 +7,10 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+### 2021-03-09
+  * Released [version 1.26](https://github.com/beakerlib/beakerlib/releases/tag/1.26)
+    - fixed rlServiceDisable if called without rlServiceEnable beforehand
+    - few internal fixes
 ### 2021-02-09
   * Released [version 1.25](https://github.com/beakerlib/beakerlib/releases/tag/1.25)
     * rebased yash to version 1.2, fixes the backtick iterpretation
