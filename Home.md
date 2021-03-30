@@ -7,6 +7,11 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+
+### 2021-03-25
+  * Released [version 1.27](https://github.com/beakerlib/beakerlib/releases/tag/1.27)
+    - rlCheckRequirements is now able to check also versioned requirements
+
 ### 2021-03-09
   * Released [version 1.26](https://github.com/beakerlib/beakerlib/releases/tag/1.26)
     - fixed rlServiceDisable if called without rlServiceEnable beforehand
