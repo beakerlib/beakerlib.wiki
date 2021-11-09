@@ -128,8 +128,8 @@ Print the content of the journal in pretty text format.
 
 =item --full-journal
 
-The options is now deprecated, has no effect and will be removed in one
-of future versions.
+The option is now deprecated, has no effect and will be removed in a future
+version.
 
 =back
 
@@ -175,15 +175,17 @@ Example:
 
 =head3 rlGetTestState
 
-Returns number of failed asserts in so far, 255 if there are more then 255 failures.
-The precise number is set to ECODE variable.
+Returns number of failed asserts so far, or 255 if there are more than
+255 failures.
+The variable ECODE is set to the precise number.
 
     rlGetTestState
 
 =head3 rlGetPhaseState
 
-Returns number of failed asserts in current phase so far, 255 if there are more then 255 failures.
-The precise number is set to ECODE variable.
+Returns number of failed asserts in the current phase so far, or 255
+if there are more than 255 failures.
+The variable ECODE is set to the precise number.
 
     rlGetPhaseState
 
@@ -249,7 +251,7 @@ option is mandatory.
 Files (logs) you want to upload as well. C<rlBundleLogs>
 will be used for it. Files which are not readable will be
 excluded before calling C<rlBundleLogs>, so it is safe to
-call even with possibly not existent logs and it will
+call even with possibly nonexistent logs and it will
 succeed.
 
 =back
@@ -265,7 +267,7 @@ Create a tarball of files (e.g. logs) and attach them to the test result.
 
 =item package
 
-Name of the package. Will be used as a part of the tar-ball name.
+Name of the package. Will be used as part of the tarball name.
 
 =item file
 
@@ -273,12 +275,12 @@ File(s) to be packed and submitted.
 
 =back
 
-Returns result of submiting the tarball.
+Returns result of submitting the tarball.
 
 
 =head3 rlFileSubmit
 
-Resolves absolute path to the file, replaces / for - and uploads this renamed
+Resolves absolute path to the file, replaces / with - and uploads this renamed
 file using rhts-submit-log.
 It also allows you to specify your custom name for the uploaded file.
 
@@ -331,15 +333,14 @@ Name of a package(s) you want to log.
 
 =head3 rlGetArch
 
-This function is deprecated. Use rlGetPrimaryArch or rlGetSecondaryArch
-instead, or use uname. This function will be only kept for compatibility.
+Sanitize architecture for simplier matching.
 
 Return base arch for the current system (good when you need
 base arch on a multilib system).
 
     rlGetArch
 
-On an i686 system you will get i386, on a ppc64 you will get ppc.
+On any 32-bit Intel (i386, i486, i586, ...) system you will get i386.
 
 
 =head3 rlGetPrimaryArch
@@ -349,6 +350,8 @@ base arch on a multilib system).
 
     rlGetPrimaryArch
 
+On non-RHEL systems if the primary/secondary sedicision fails a fallback to
+rlGetArch is done.
 
 =head3 rlGetSecondaryArch
 
@@ -447,6 +450,10 @@ used.
 
 If you do not want these shortcuts, use plain C<rlPhaseStart> function.
 
+=head2 Reboot
+
+Controlled reboot must not be executed inside of an open phase. Otherwise it is
+possible the Overall result of the test will be reported incorrectly.
 
 =head2 Metric
 
@@ -704,7 +711,7 @@ Integer value.
 
 =back
 
-Returns 0 and asserts PASS when C<value1 E<le> value2>.
+Returns 0 and asserts PASS when C<value1 E<lt> value2>.
 
 
 =head3 rlAssertLesserOrEqual
@@ -880,7 +887,7 @@ matches expectations.
 =item -t
 
 If specified, stdout and stderr of the command output will be tagged
-with strigs 'STDOUT: ' and 'STDERR: '.
+with strings 'STDOUT: ' and 'STDERR: '.
 
 =item -l
 
@@ -891,14 +898,19 @@ be analysed separately, or uploaded via rlFileSubmit or rlBundleLogs.
 
 =item -c
 
-Same as C<-l>, but only log the commands output if it failed.
+Same as C<-l>, but only log the command output if it failed.
 
 =item -s
 
 Store stdout and stderr to a file (mixed together, as the user would see
-it on a terminal) and set $rlRun_LOG variable to name of the file. Caller
-is responsible for removing the file. When -t option is used, the content
-of the file becomes tagged too.
+it on a terminal) and set $rlRun_LOG variable to name of the file. $rlRun_LOG
+is now actually an array where the first index holds the last reference to the file.
+Thus its behavior is not changed if used without an index. The array is consumed by
+the rlJournalEnd function to remove the leftover files, so no manual files removal
+is needed anymore.
+Note that if you need to use such a file after calling the rlJournalEnd function
+you need to create your own copy of the respective file.
+When -t option is used, the content of the file becomes tagged too.
 
 If the -s option is not used, $rlRun_LOG is not modified and keeps its
 content from the last "rlRun -s".
@@ -917,14 +929,14 @@ or combine them (e.g. "2-4,26" for "2,3,4,26").
 =item comment
 
 Short summary describing the action (optional, but recommended -
-explain what are you doing here).
+explain what you are doing here).
 
 =back
 
 Returns the exit code of the command run. Asserts PASS when
 command\'s exit status is in the list of expected exit codes.
 
-Note: 
+Note:
 
 =over
 
@@ -941,6 +953,18 @@ be used to produce unbuffered output).
 Be aware that there are some variables which can collide with your code executed
 within rlRun. You should avoid using __INTERNAL_rlRun_* variables.
 
+=item
+
+When any of C<-t> C<-l>, C<-c>, or C<-s> option is used, special file
+descriptors 111 and 112 are used to avoid the issue with incomplete log file,
+bz1361246. As there might be an indefinite loop, there's a timeout of two
+minutes implemented as a fix for bz1416796. Also an error message is issued to
+signal the possibility of running subprocess which keeps the file descriptors
+open.
+
+Do not use these options if you expect process forking and continuouse run. Try
+your own apropriate solution instead.
+
 =back
 
 B<Warning:> using C<unbuffer> tool is now disabled because of bug 547686.
@@ -950,6 +974,8 @@ B<Warning:> using C<unbuffer> tool is now disabled because of bug 547686.
 
 Run C<command>. If it does not finish in specified time, then kill
 it using C<signal>.
+Note that the command is executed in a sub-shell so modified environment
+(e.g. set variables) is not relfected in the test environment.
 
     rlWatchdog command timeout [signal] [callback]
 
@@ -1031,7 +1057,7 @@ Test releation between two given versions based on given operator.
 
 =item op
 
-Operator definitng the logical expression.
+Operator defining the logical expression.
 It can be '=', '==', '!=', '<', '<=', '=<', '>', '>=', or '=>'.
 
 =back
@@ -1044,62 +1070,227 @@ and 2 if something went wrong.
 
 =head3 rlIsRHEL
 
-Check whether we're running on RHEL.
-With given number of version as parameter returns 0 if the particular
-RHEL version is running. Multiple arguments can be passed separated
-with space as well as any particular release (5.1 5.2 5.3).
-Each version can have a prefix consisting of '<', '<=', '=', '>=', '>',
-matching whenever the currently installed version is lesser, lesser or equal,
-equal, equal or greater, greater than the version specified as argument.
-Note that ie. '=5' (unlike just '5') matches exactly 5 (5.0),
-not 5.N, where N > 0.
+    rlIsRHEL [VERSION_SPEC]...
+
+=over
+
+=item VERSION_SPEC
+
+Argument specifies version of particular RHEL distribution, eg. 8, 8.4 ">8.4".
+
+For more details see description of L</rlIsOSVersion>.
+
+=back
+
+Returns 0 when we're running on RHEL.
+With given version specification in arguments returns 0 if the particular RHEL version is running.
+
+Prototype:
 
     rlIsRHEL
 
-Returns 0 if we are running on RHEL.
+  Returns 0 if we are running on RHEL.
 
-    rlIsRHEL 4.8 5
+    rlIsRHEL 7 '>=8.5'
 
-Returns 0 if we are running RHEL 4.8 or any RHEL 5.
+  Returns 0 if we are running any RHEL 7 or RHEL 8.5 and higher.
 
 
 =head3 rlIsFedora
 
-Check whether we're running on Fedora.
-With given number of version as parameter returns 0 if the particular Fedora
-version is running.
-Range matching can be used in the form used by rlIsRHEL.
+    rlIsFedora [VERSION_SPEC]...
+
+=over
+
+=item VERSION_SPEC
+
+Argument specifies version of particular Fedora distribution, eg. 30, ">30".
+
+For more details see description of L</rlIsOSVersion>.
+
+=back
+
+Returns 0 when we're running on Fedora.
+With given version specification in arguments returns 0 if the particular Fedora version is running.
+
+Prototype:
 
     rlIsFedora
 
-Returns 0 if we are running on Fedora.
+  Returns 0 if we are running on Fedora.
 
-    rlIsFedora 9 10
+    rlIsFedora 30 32
 
-Returns 0 if we are running Fedora 9 or 10.
+  Returns 0 if we are running Fedora 30 or 32.
 
-
-=head2 Release Info
 
 =head3 rlIsCentOS
 
-Check whether we're running on CentOS.
-With given number of version as parameter returns 0 if the particular
-CentOS version is running. Multiple arguments can be passed separated
-with space as well as any particular release (5.1 5.2 5.3).
-Each version can have a prefix consisting of '<', '<=', '=', '>=', '>',
-matching whenever the currently installed version is lesser, lesser or equal,
-equal, equal or greater, greater than the version specified as argument.
-Note that ie. '=5' (unlike just '5') matches exactly 5 (5.0),
-not 5.N, where N > 0.
+    rlIsCentOS [VERSION_SPEC]...
+
+=over
+
+=item VERSION_SPEC
+
+Argument specifies version of particular CentOS distribution, eg. 7, ">7".
+
+For more details see description of L</rlIsOSVersion>.
+
+=back
+
+Returns 0 when we're running on CentOS.
+With given version specification in arguments returns 0 if the particular CentOS version is running.
+
+Prototype:
 
     rlIsCentOS
 
-Returns 0 if we are running on CentOS.
+  Returns 0 if we are running on CentOS.
 
     rlIsCentOS 7.1 6
 
-Returns 0 if we are running CentOS 7.1 or any CentOS 6.
+  Returns 0 if we are running CentOS 7.1 or any CentOS 6.
+
+
+=head3 rlIsOS
+
+    rlIsOS ID
+
+=over
+
+=item ID
+
+Argument is based on contents of /etc/os-release.
+Possible options of ID are e.g. fedora, rhel, centos, ol.
+
+=back
+
+Returns 0 when we're running on system with respective ID.
+Returns 1 when parameter does not match with ID in os-release.
+Returns 2 when there is no ID defined.
+Returns 3 when no argument is given.
+
+Prototype:
+
+    rlIsOS rhel
+
+  Returns 0 if we are running on RHEL.
+
+
+=head3 rlIsOSLike
+
+    rlIsOSLike ID_LIKE
+
+=over
+
+=item ID_LIKE
+
+Argument is based on contents of /etc/os-release.
+Possible options of ID_LIKE are e.g. fedora, rhel.
+
+=back
+
+Returns 0 when we're running on system with requested ID_LIKE.
+Returns 1 when parameter does not match with ID nor ID_LIKE in os-release.
+Returns 2 when there is no ID or ID_LIKE defined.
+Returns 3 when no argument is given.
+
+Prototype:
+
+    rlIsOSLike rhel
+
+  Returns 0 if we are running on RHEL, CentOS, Rocky Linux, etc..
+
+    rlIsOSLike fedora
+
+  Returns 0 if we are running on Fedora, RHEL, CentOS, Oracle Linux, etc..
+
+
+=head3 rlIsOSVersion
+
+    rlIsOsVersion VERSION_SPEC...
+
+=over
+
+=item VERSION_SPEC
+
+Parameter is based on VERSION_ID in /etc/os-release.
+It consists of either C<major> or C<major>.C<minor> refering to a particular release.
+
+It accepts multiple arguments separated by space (8.1 8.2 8.3 9).
+
+To specify a group of distributions optional operator can be passed in argument
+together with the version number as one string ('>8.5').
+Operator can be '<', '<=', '=<', '=', '>', '>=' matching whether the currently
+installed version is lesser, lesser or equal, equal, equal or greater, greater
+than the version number supplied as second half of the argument.
+
+Note that when using >/< operators you have to either put the argument in quotes
+or escape the operators to avoid them being interpreted as bash redirection operator.
+
+=back
+
+Returns 0 when we're running distribution of the particular version requested by the argument.
+
+It usually follows after C<rlIsOS> and C<rlIsOSLike>.
+
+Be cautious when using together with C<rlIsOSLike> as different distributions may use different versioning schema.
+
+Prototype:
+
+   rlIsOSVersion 6 7 9
+
+  Returns 0 if we are running distribution with VERSION_ID 6, 7 or 9.
+
+    rlIsOSVersion 7.8 8
+
+  Returns 0 if we are running distribution 7.8 or any 8.
+
+    rlIsOSVersion ">=7.5" or rlIsOSVersion \>=7.5
+
+  Returns 0 if we are running distribution 7.5 or higher (both minors or majors).
+
+Note:
+
+    rlIsOSVersion '<7.5' || rlIsOSVersion '<8.5'
+
+  would also cover 7.9 as it is less than 8.5, which is not what you want.
+  So if you want to construct a condition for a distribution <7.5 within the major 7 or
+  a distribution <8.5 within the major 8 you actually need to use following construct:
+
+    rlIsOSVersion 7 && rlIsOSVersion '<7.5' || rlIsOSVersion 8 && rlIsOSVersion '<8.5'
+
+  This returns 0 when running distribution less than 7.5 and less then 8.5, but not 7.9 (nor 6.9).
+
+
+=head3 rlIsRHELLike
+
+    rlIsRHELLike [VERSION_SPEC]...
+
+=over
+
+=item VERSION_SPEC
+
+Argument specifies version of particular RHEL distribution, eg. 8, 8.4 ">8.4".
+
+For more details see description of L</rlIsOSVersion>.
+
+=back
+
+Returns 0 when we're running on RHEL-like distribution.
+These are considered to be RHEL, CentOS, Rocky Linux, etc..
+With given version specification in arguments returns 0 if the particular
+version of RHEL-like distribution is running.
+
+Prototype:
+
+    rlIsRHELLike
+
+  Returns 0 if we are running on RHEL-like system.
+
+    rlIsRHELLike ">=6"
+
+  Returns 0 if we are running on RHEL-like distribution of version 6.0 or higher.
 
 
 
@@ -1253,8 +1444,36 @@ symlink pointing to /bin/mksh).
 
 =head3 rlGetMakefileRequires
 
-Prints comma separated list of requirements defined in Makefile using 'Requires'
+Prints space separated list of requirements defined in Makefile using 'Requires'
 attribute.
+
+Return 0 if success.
+
+
+=head3 rlGetYAMLdeps
+
+Prints space separated list of requirements defined in metadata.yaml using
+'require' and / or 'recommend' attribute.
+
+Full fmf ids and library references are to be ignored.
+
+    rlGetYAMLdeps DEP_TYPE [array_var_name]
+
+=over
+
+=item DEP_TYPE
+
+Dependency type defined as a regexp. Expected values are 'require', 'recommend',
+or 'require|recommend'. The matching attribute values are then processed.
+Defaults to 'require'.
+
+=item array_var_name
+
+Name of the variable to put the output to in a form of an array. This can hold
+also dependencies with specific version.
+If used, the output to stdout is suppressed.
+
+=back
 
 Return 0 if success.
 
@@ -1271,7 +1490,10 @@ binary available in PATHs or by some package's provides.
 =item REQ
 
 Requirement to be checked. It can be package name, provides string or binary
-name.
+name. Moreover, the requirement can be written the same way as the Require
+in the spec file, including the version specification, e.g. "bash >= 4.4".
+The comparsion operator may be any of supported by rlTestVersion(), see its
+manual.
 
 =back
 
@@ -1280,9 +1502,12 @@ Returns number of unsatisfied requirements.
 
 =head3 rlCheckMakefileRequires
 
-This is just a bit smarted wrapper of
+Check presence of required packages / binaries defined in B<metadata.yaml> provided
+by C<tmt> or Makefile of the test.
 
-C<rlCheckRequirements $(rlGetMakefileRequires)>
+Also check presence of recommended packages / binaries defined in B<metadata.yaml>
+provided by C<tmt>. These however do not participate on the return code, these
+are just informative.
 
 =head3 Example
 
@@ -1294,10 +1519,48 @@ satisfied or number of unsatisfied requirements.
 
 
 
+=head3 rlGetRequired
+=head3 rlGetRecommended
+
+Get a list of required or recommended packages / binaries defined in
+B<metadata.yaml> provided by C<tmt> or in a Makefile of the test.
+
+    rlGetRequired [ARRAY_VAR_NAME]
+    rlGetRecommended [ARRAY_VAR_NAME]
+
+=over
+
+=item I<ARRAY_VAR_NAME>
+
+If provided the variable is populated as an array with the respective
+dependencies. Otherwise the dependencies are printed out to the I<STDOUT>.
+
+=back
+
+Return 255 if requirements could not be retrieved, 0 otherwise.
+
+
+=head3 rlCheckRequired
+=head3 rlCheckRecommended
+=head3 rlCheckDependencies
+
+Check presence of required, recommended or both packages / binaries defined in
+B<metadata.yaml> provided by C<tmt> or in a Makefile of the test.
+
+=head3 Example
+
+    rlRun "rlCheckRequired"
+    rlRun "rlCheckRecommended"
+    rlRun "rlCheckDependencies"
+
+Return 255 if requirements could not be retrieved, 0 if all requirements are
+satisfied or number of unsatisfied requirements.
+
+
 =head3 rlAssertRequired
 
-Ensures that all Requires, specified in beakerlib-style beaker-wizard layout
-Makefile, are installed.
+Ensures that all required packages provided in either metadata.yaml or Makefile
+are installed.
 
     rlAssertRequired
 
@@ -1324,7 +1587,7 @@ Use use dirct download from build system (brew).
 
 =item yum
 
-Use yumdownloader.
+Use yumdownloader or dnf download.
 
 =back
 
@@ -1371,7 +1634,7 @@ Package arch like C<i386>
 
 =back
 
-Returns 0 if specified package was installed succesfully.
+Returns 0 if specified package was installed successfully.
 
 
 =head3 rlRpmDownload
@@ -1405,7 +1668,7 @@ Package arch like C<i386>
 
 =back
 
-Returns 0 if specified package was downloaded succesfully.
+Returns 0 if specified package was downloaded successfully.
 
 
 =head3 rlFetchSrcForInstalled
@@ -1423,12 +1686,12 @@ Make the download process be quiet.
 =item package
 
 Installed package name like C<kernel>. It accepts in-direct names.
-Eg for the package name C<krb5-libs> will the function download
+E.g. for the package name C<krb5-libs> the function will download
 the C<krb5> source rpm.
 
 =back
 
-Returns 0 if the source package was succesfully downloaded.
+Returns 0 if the source package was successfully downloaded.
 
 
 
@@ -1598,10 +1861,10 @@ especialy exit code 8, if using without --clean option.
 
 =item --clean
 
-If this option is provided (have to be first option of the command),
-then file/dir backuped using this command (provided in next
-options) will be (recursively) removed before we will restore it.
-This option implies --missing-ok, this can be overridden by --no-missing-ok.
+If this option is provided (has to be the first option of the command),
+then file/dir backed up using this command (provided in next
+options) will be (recursively) removed before we restore it.
+This option implies --missing-ok, which can be overridden by --no-missing-ok.
 
 =item --namespace name
 
@@ -1631,8 +1894,8 @@ Returns 3 if BEAKERLIB_DIR variable is not set, e.g. rlJournalStart was not exec
 Returns 4 if creating of main backup destination directories was not successful.
 Returns 5 if creating of file specific backup destination directories was not successful.
 Returns 6 if the copy of backed up files was not successful.
-Returns 7 if attributes of backedup files were not successfuly copied.
-Returns 8 if backed up files does not exist. This can be suppressed based on other options.
+Returns 7 if attributes of backed up files were not successfuly copied.
+Returns 8 if backed up files do not exist. This can be suppressed based on other options.
 
 
 =head4 Example with --clean:
@@ -1670,13 +1933,15 @@ Namespaces can be used to separate backups and their restoration.
 
 Returns 0 if backup dir is found and files are restored successfully.
 
-Return code bits meaning XXXXX
-                         |||||
-                         ||||\_ error parsing parameters
-                         |||\__ could not find backup directory
-                         ||\___ files cleanup failed
-                         |\____ files restore failed
-                         \_____ no files were restored nor cleaned
+Return code bits meaning:
+
+    XXXXX
+    |||||
+    ||||\_ error parsing parameters
+    |||\__ could not find backup directory
+    ||\___ files cleanup failed
+    |\____ files restore failed
+    \_____ no files were restored nor cleaned
 
 
 =head2 Services
@@ -1733,7 +1998,9 @@ zero is returned when everything is OK.
 =head3 rlServiceRestore
 
 Restore given C<service> into its original state (before the first
-C<rlServiceStart> or C<rlServiceStop> was called).
+C<rlServiceStart> or C<rlServiceStop> was called). If C<rlServiceStart> was
+called on already running C<service>, C<rlServiceRestore> will restart the
+C<service> when restoring its state.
 
     rlServiceRestore [service...]
 
@@ -1748,6 +2015,24 @@ All services will be restored in reverse order if no service name is given.
 
 Returns number of services which failed to get back to their
 original state; thus zero is returned when everything is OK.
+
+
+=head3 rlServiceStatus
+
+Print status (output of `service SERVICE status` or `systemctl status SERVICE`)
+of given C<SERVICE>.
+
+    rlServiceStatus SERVICE [SERVICE...]
+
+=over
+
+=item SERVICE
+
+The service to get the status of.
+
+=back
+
+Returns service status return code of the last provided SERVICE.
 
 
 =head3 rlServiceEnable
@@ -2014,14 +2299,33 @@ The library search mechanism is based on Beaker test hierarchy system, i.e.:
 
 /component/type/test-name/test-file
 
-When test-file calls rlImport with 'foo/bar' parameter, the directory path
-is traversed upwards, and a check for presence of the test /foo/Library/bar/
-will be performed. This means this function needs to be called from
-the test hierarchy, not e.g. the /tmp directory.
+When test-file calls rlImport with 'foo/bar' parameter, the libraries are searched
+in following locations:
+these are the possible path prefixes
+
+    - colon-separated paths from $BEAKERLIB_LIBRARY_PATH
+    - /mnt/tests
+    - /usr/share/beakerlib-libraries
+
+the next component of the path is one of the following:
+
+    - /foo/Library/bar
+    - /foo/bar
+    - /libs/foo/bar
+    - /*/foo/Library/bar
+    - /libs/*/foo/Library/bar
+    - /libs/*/foo/bar
+
+the directory path is then constructed as prefix/path/lib.sh
+If the library is still not found an upwards directory traversal is used, and a
+check for presence of the library in the above mentioned possible paths is to be
+performed. This means this function needs to be called from the test hierarchy,
+not e.g. the /tmp directory.
 
 Once library is found, it is sourced and a verifier function is called.
 The verifier function is cunstructed by composing the library prefix and
-LibraryLoaded. Library prefix can be defined in the library itself.
+LibraryLoaded. Library prefix must be defined in the library itself.
+It should be part of lib.sh header in format: '#   library-prefix = E<lt>PREFIXE<gt>'.
 If the verifier passes the library is ready to use. Also variable
 B<E<lt>PREFIXE<gt>LibraryDir> is created and it points to the library folder.
 
@@ -2034,12 +2338,12 @@ Usage:
 
 =item --all
 
-Read Makefile in current/original directory, pick library requirements up and
-import them all.
+Read $BEAKERLIB_DIR/metadata.yaml or ./Makefile, pickup the library requirements
+and import them all.
 
 =item LIBRARY
 
-Must have 'component/library' format. Identifies the library to import.
+Must have 'component[/path]' format. Identifies the library to import.
 
 =back
 
@@ -2066,7 +2370,7 @@ reached.
 =item command
 
 Command that will be executed until its return code is equal 0 or value
-speciefied as option to `-r'.
+speciefied as option to '-r'.
 
 =item -t time
 
@@ -2080,12 +2384,12 @@ exits before the socket is opened, the command will log a WARNING.
 
 =item -m count
 
-Maximum number of `command' executions before continuing anyway. Default is
+Maximum number of 'command' executions before continuing anyway. Default is
 infite. Returns 1 if the maximum was reached.
 
 =item -d delay
 
-Delay between `command' invocations. Default 1.
+Delay between 'command' invocations. Default 1.
 
 =item -r retval
 
@@ -2126,11 +2430,11 @@ Delay between subsequent checks for existence of file. Default 1.
 
 =head3 rlWaitForSocket
 
-Pauses script execution until socket starts listening.
+Pauses script execution until local socket starts listening.
 Returns 0 if socket started listening, 1 if timeout was reached or PID exited.
 Return code is greater than 1 in case of error.
 
-    rlWaitForSocket {port|path} [-p PID] [-t time] [-d delay] [--close]
+    rlWaitForSocket {port|path} [-p PID] [-t time] [-d delay] [--close] [--remote]
 
 =over
 
@@ -2157,12 +2461,16 @@ Delay between subsequent checks for availability of socket. Default 1.
 
 Wait for the socket to stop listening.
 
+=item --remote
+
+Wait for the remote socket to start listening instead of local one.
+
 =back
 
 
 =head3 rlWait
 
-Wrapper around bash builtin `wait' command. See bash_builtins(1) man page.
+Wrapper around bash builtin 'wait' command. See bash_builtins(1) man page.
 Kills the process and all its children if the timeout elapses.
 
     rlWaitFor [n ...] [-s SIGNAL] [-t time]
@@ -2172,7 +2480,7 @@ Kills the process and all its children if the timeout elapses.
 =item n
 
 List of PIDs to wait for. They need to be background tasks of current shell.
-See bash_builtins(1) section for `wait' command/
+See bash_builtins(1) section for 'wait' command.
 
 =item -t time
 
@@ -2199,13 +2507,17 @@ server.
 Start a virtual X server on a first free display. Tries only first
 N displays, so you can run out of them.
 
-    rlVirtualXStart name
+    rlVirtualXStart name [N]
 
 =over
 
 =item name
 
 String identifying the X server.
+
+=item N
+
+Maximum number of displays to try. Defaults to 3.
 
 =back
 
@@ -2270,6 +2582,46 @@ names for different RHEL versions:
 
 
 
+=head3 rlYash_parse
+
+Parse yaml data to the associative array.
+
+    rlYash_parse VAR_NAME YAML_DATA
+
+=over
+
+=item VAR_NAME
+
+Name of the variable to which the yaml structure will be saved.
+
+Note that the variable needs to be predeclared as an associative array.
+
+=item YAML_DATA
+
+The actual yaml data.
+
+=back
+
+
+
+
+=head2 Beakerlib Profiling
+
+=head3 Enable profiling
+
+Set environment variable BEAKERLIB_PROFILING=1
+
+    BEAKERLIB_PROFILING=1 make run
+
+A file /dev/shm/beakerlib_profile will be created for later processing.
+
+=head3 Process the profile
+
+    /usr/share/beakerlib/profiling.sh process > profile.csv
+
+
+
+
 =for comment beakerlib-manual-footer
 
 =head1 OUTPUT FILES
@@ -2293,6 +2645,11 @@ XML journal can be transformed through XSLT template. Which template is used is 
 Overall results of the test in a 'sourceable' form. Each line contains a pair VAR=VALUE. All variable names have 'TESTRESULT_' prefix.
 
 =head3 List of variables:
+
+TESTRESULT_STATE - Current state of the test run; possible values: started, incomplete and complete.
+                 - 'started' is set after a Journal is opened.
+                 - 'incomplete' is set after a Phase is closed.
+                 - 'complete' is set after a Journal is closed.
 
 TESTRESULT_RESULT_STRING - Result of the test in a string, e.g.: PASS, FAIL, WARN.
 
@@ -2375,23 +2732,27 @@ the recommended variables and makes use of the phases:
 The ouput of the rlJournalPrintText command would produce an
 output similar to the following:
 
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-    :: [   LOG    ] :: TEST PROTOCOL
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   TEST PROTOCOL
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
-    :: [   LOG    ] :: Test run ID   : debugging
-    :: [   LOG    ] :: Package       : coreutils
-    :: [   LOG    ] :: Installed:    : coreutils-7.6-9.fc12.i686
-    :: [   LOG    ] :: Test started  : 2010-02-08 14:55:44
-    :: [   LOG    ] :: Test finished : 2010-02-08 14:55:50
-    :: [   LOG    ] :: Test name     : /examples/beakerlib/Sanity/phases
-    :: [   LOG    ] :: Distro:       : Fedora release 12 (Constantine)
-    :: [   LOG    ] :: Hostname      : localhost
-    :: [   LOG    ] :: Architecture  : i686
+        Package       : coreutils
+        Installed     : coreutils-8.27-19.fc27.x86_64
+        beakerlib RPM : beakerlib-1.17-6.fc27.noarch
+        Test started  : 2018-02-08 15:43:03 CET
+        Test finished : 2018-02-08 15:43:04 CET
+        Test duration : 1 seconds
+        Test name     : /examples/beakerlib/Sanity/phases
+        Distro        : Fedora release 27 (Twenty Seven)
+        Hostname      : localhost
+        Architecture  : x86_64
+        CPUs          : 4 x Intel Core Processor (Skylake)
+        RAM size      : 1992 MB
+        HDD size      : 17.55 GB
 
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-    :: [   LOG    ] :: Test description
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   Test description
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
     PURPOSE of /examples/beakerlib/Sanity/phases
     Description: Testing BeakerLib phases
@@ -2402,40 +2763,60 @@ output similar to the following:
     the coreutils package.
 
 
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-    :: [   LOG    ] :: Setup
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
-    :: [   PASS   ] :: Checking for the presence of coreutils rpm
-    :: [   PASS   ] :: Creating tmp directory
-    :: [   PASS   ] :: Running 'pushd /tmp/tmp.IcluQu5GVS' # no-reboot
-    :: [   LOG    ] :: Duration: 0s
-    :: [   LOG    ] :: Assertions: 3 good, 0 bad
-    :: [   PASS   ] :: RESULT: Setup
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   Setup
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-    :: [   LOG    ] :: Test
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    :: [ 15:43:03 ] :: [   PASS   ] :: Checking for the presence of coreutils rpm
+    :: [ 15:43:03 ] :: [   LOG    ] :: Package versions:
+    :: [ 15:43:03 ] :: [   LOG    ] ::   coreutils-8.27-19.fc27.x86_64
+    :: [ 15:43:03 ] :: [   PASS   ] :: Creating tmp directory (Expected 0, got 0)
+    :: [ 15:43:03 ] :: [   PASS   ] :: Command 'pushd /tmp/tmp.MMQf7dj9QV' (Expected 0, got 0)
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   Duration: 1s
+    ::   Assertions: 3 good, 0 bad
+    ::   RESULT: PASS
 
-    :: [   PASS   ] :: Creating the foo test file
-    :: [   PASS   ] :: File foo should exist
-    :: [   PASS   ] :: Listing the foo test file
-    :: [   PASS   ] :: Removing the foo test file
-    :: [   PASS   ] :: File foo should not exist
-    :: [   PASS   ] :: Listing foo should now report an error
-    :: [   LOG    ] :: Duration: 1s
-    :: [   LOG    ] :: Assertions: 6 good, 0 bad
-    :: [   PASS   ] :: RESULT: Test
 
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
-    :: [   LOG    ] :: Cleanup
-    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   Test
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
-    :: [   PASS   ] :: Running 'popd'
-    :: [   PASS   ] :: Removing tmp directory
-    :: [   LOG    ] :: Duration: 1s
-    :: [   LOG    ] :: Assertions: 2 good, 0 bad
-    :: [   PASS   ] :: RESULT: Cleanup
+    :: [ 15:43:04 ] :: [   PASS   ] :: Creating the foo test file (Expected 0, got 0)
+    :: [ 15:43:04 ] :: [   PASS   ] :: File foo should exist
+    :: [ 15:43:04 ] :: [   PASS   ] :: Listing the foo test file (Expected 0, got 0)
+    :: [ 15:43:04 ] :: [   PASS   ] :: Removing the foo test file (Expected 0, got 0)
+    :: [ 15:43:04 ] :: [   PASS   ] :: File foo should not exist
+    :: [ 15:43:04 ] :: [   PASS   ] :: Listing foo should now report an error (Expected 2, got 2)
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   Duration: 0s
+    ::   Assertions: 6 good, 0 bad
+    ::   RESULT: PASS
+
+
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   Cleanup
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+    :: [ 15:43:04 ] :: [   PASS   ] :: Command 'popd' (Expected 0, got 0)
+    :: [ 15:43:04 ] :: [   PASS   ] :: Removing tmp directory (Expected 0, got 0)
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   Duration: 0s
+    ::   Assertions: 2 good, 0 bad
+    ::   RESULT: PASS
+
+
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   /examples/beakerlib/Sanity/phases
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+
+    :: [ 15:43:04 ] :: [   LOG    ] :: JOURNAL XML: /var/tmp/beakerlib-pRiJfWE/journal.xml
+    :: [ 15:43:04 ] :: [   LOG    ] :: JOURNAL TXT: /var/tmp/beakerlib-pRiJfWE/journal.txt
+    ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+    ::   Duration: 1s
+    ::   Phases: 3 good, 0 bad
+    ::   OVERALL RESULT: PASS
 
 Note that the detailed test description is read from a separate
 file PURPOSE placed in the same directory as the test itself.
@@ -2453,6 +2834,10 @@ see messages like the ones below.
     :: [   INFO   ] :: if you realy on this function and you really need to have it present in core beakerlib, file a RFE, please
 
 Setting LOG_LEVEL="DEBUG" is equivalent to DEBUG=1.
+
+Set DEBUG_TO_CONSOLE_ONLY=1 in conjuction with DEBUG=1 to avoid storing debug
+messages in journal. This also speeds up the execution in debug mode as those
+messages are not fully processed than.
 
 =head1 BKRDOC
 

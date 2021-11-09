@@ -8,6 +8,14 @@ integration and blackbox tests.
 
 ## News
 
+### 2021-11-09
+  * Released [version 1.28](https://github.com/beakerlib/beakerlib/releases/tag/1.28)
+    - cleanup rlRun_LOG files at rlJournalEnd 
+    - close journal in rlDie - generate journal.xml at that moment
+    - implemented functions rlIsOS, rlIsOSLike, rlIsOSVersion, and rlIsRHELLike
+    - rlAssertRequired can now handle versioned dependencies
+    - new functions rlCheckRerquired, rlCheckRecommended, and rlCheckDependencies
+
 ### 2021-03-25
   * Released [version 1.27](https://github.com/beakerlib/beakerlib/releases/tag/1.27)
     - rlCheckRequirements is now able to check also versioned requirements
