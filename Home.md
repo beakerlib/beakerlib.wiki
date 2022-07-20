@@ -8,9 +8,25 @@ integration and blackbox tests.
 
 ## News
 
+### 2022-07-19
+  * Released [version 1.29.1](https://github.com/beakerlib/beakerlib/releases/tag/1.29.1)
+    - fixed a check for os-release file existence
+
+### 2022-06-29
+  * Released [version 1.29](https://github.com/beakerlib/beakerlib/releases/tag/1.29)
+    - rlImport: upwards traversal start in the current directory
+    - rlImport: support '.' to import lib.sh from the current directory
+    - rlImport: can handle libraries required by the fmf_id in different forms than (url, name)
+      also name-only. Also the path attribute is considered
+    - fingerprint: an asserts fingerprint and phases fingerprint is computed
+      it is printed as a message and it is also available in the TestResults file
+    - fixed LOG_LEVEL usage
+    - removed dependency on selinuxenabled
+    - fixed a few typos, thanks to jwakely@fedoraproject.org
+
 ### 2021-11-09
   * Released [version 1.28](https://github.com/beakerlib/beakerlib/releases/tag/1.28)
-    - cleanup rlRun_LOG files at rlJournalEnd 
+    - cleanup rlRun_LOG files at rlJournalEnd
     - close journal in rlDie - generate journal.xml at that moment
     - implemented functions rlIsOS, rlIsOSLike, rlIsOSVersion, and rlIsRHELLike
     - rlAssertRequired can now handle versioned dependencies

@@ -46,6 +46,22 @@ See the EXAMPLES section for quick start inspiration.
 
 See the BKRDOC section for more information about Automated documentation generator for BeakerLib tests.
 
+=head2 Result fingerprint
+
+Beakerlib provides two types of fingerprint of the test run.
+The fingerprints are counted at the phase end and journal end.
+
+The first one is a I<phases fingerprint> which represents a list of the results of
+all the executed phases in the order of the execution.
+
+The second one is a I<asserts fingerprint> which represents a list of the results of
+all the executed asserts in the order of the execution.
+
+The lists are then hashed resulting in a 8 letters string.
+
+Such fingerprint may be used as a reference result of the respective test run in
+a particular environment.
+
 =head1 FUNCTIONS
 
 =head2 Journalling
@@ -2313,6 +2329,7 @@ the next component of the path is one of the following:
     - /foo/bar
     - /libs/foo/bar
     - /*/foo/Library/bar
+    - /*/foo/bar
     - /libs/*/foo/Library/bar
     - /libs/*/foo/bar
 
@@ -2343,7 +2360,8 @@ and import them all.
 
 =item LIBRARY
 
-Must have 'component[/path]' format. Identifies the library to import.
+Must have '[component/]path' or '.' format. Identifies the library to import.
+The dot (.) is a special case where the lib.sh from the current directory is used.
 
 =back
 
@@ -2646,30 +2664,66 @@ Overall results of the test in a 'sourceable' form. Each line contains a pair VA
 
 =head3 List of variables:
 
-TESTRESULT_STATE - Current state of the test run; possible values: started, incomplete and complete.
-                 - 'started' is set after a Journal is opened.
-                 - 'incomplete' is set after a Phase is closed.
-                 - 'complete' is set after a Journal is closed.
+=over
 
-TESTRESULT_RESULT_STRING - Result of the test in a string, e.g.: PASS, FAIL, WARN.
+=item TESTRESULT_STATE
 
-TESTRESULT_RESULT_ECODE - Result of the test as an integer, 0 equals to PASS.
+Current state of the test run; possible values: started, incomplete and complete.
+- 'started' is set after a Journal is opened.
+- 'incomplete' is set after a Phase is closed.
+- 'complete' is set after a Journal is closed.
 
-TESTRESULT_PHASES_PASSED - Number of phases that ended with PASS.
+=item TESTRESULT_RESULT_STRING
 
-TESTRESULT_PHASES_FAILED - Number of phases that ended with non-PASS result.
+Result of the test in a string, e.g.: PASS, FAIL, WARN.
 
-TESTRESULT_PHASES_SKIPPED - Number of skipped phases.
+=item TESTRESULT_RESULT_ECODE
 
-TESTRESULT_ASSERTS_FAILED - Number of asserts that ended with non-PASS result in the whole test.
+Result of the test as an integer, 0 equals to PASS.
 
-TESTRESULT_STARTTIME - Time when test started in seconds since epoch.
+=item TESTRESULT_PHASES_PASSED
 
-TESTRESULT_ENDTIME - Time when test ended in seconds since epoch.
+Number of phases that ended with PASS.
 
-TESTRESULT_DURATION - Duration of the test run in seconds.
+=item TESTRESULT_PHASES_FAILED
 
-TESTRESULT_BEAKERLIB_DIR - Directory with test results files.
+Number of phases that ended with non-PASS result.
+
+=item TESTRESULT_PHASES_SKIPPED
+
+Number of skipped phases.
+
+=item TESTRESULT_ASSERTS_FAILED
+
+Number of asserts that ended with non-PASS result in the whole test.
+
+=item TESTRESULT_STARTTIME
+
+Time when test started in seconds since epoch.
+
+=item TESTRESULT_ENDTIME
+
+Time when test ended in seconds since epoch.
+
+=item TESTRESULT_DURATION
+
+Duration of the test run in seconds.
+
+=item TESTRESULT_BEAKERLIB_DIR
+
+Directory with test results files.
+
+=item TESTRESULT_PHASES_FINGERPRINT
+
+A hash of all phases results which may serve as a reference result
+in a specific environment.
+
+=item TESTRESULT_ASSERTS_FINGERPRINT
+
+A hash of all asserts results which may serve as a reference result
+in a specific environment.
+
+=back
 
 =head1 EXAMPLES
 
@@ -2811,6 +2865,8 @@ output similar to the following:
     ::   /examples/beakerlib/Sanity/phases
     ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
+    :: [ 15:43:04 ] :: [   LOG    ] :: Phases fingerprint:  ZmU1NmJ
+    :: [ 15:43:04 ] :: [   LOG    ] :: Asserts fingerprint: YTBiZDE
     :: [ 15:43:04 ] :: [   LOG    ] :: JOURNAL XML: /var/tmp/beakerlib-pRiJfWE/journal.xml
     :: [ 15:43:04 ] :: [   LOG    ] :: JOURNAL TXT: /var/tmp/beakerlib-pRiJfWE/journal.txt
     ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
