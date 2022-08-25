@@ -7,6 +7,9 @@ convenient functions which simplify writing, running and analysis of
 integration and blackbox tests.
 
 ## News
+### 2022-08-25
+  * Released [version 1.29.2](https://github.com/beakerlib/beakerlib/releases/tag/1.29.2)
+    - improved performance and memory consumption of the fingerprint feature
 
 ### 2022-07-19
   * Released [version 1.29.1](https://github.com/beakerlib/beakerlib/releases/tag/1.29.1)
