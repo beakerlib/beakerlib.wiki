@@ -1,1 +1,1 @@
-See [man](man)
+See the [readthedocs](https://beakerlib.readthedocs.io/en/latest/manual.html) page.
