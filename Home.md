@@ -128,7 +128,7 @@ integration and blackbox tests.
 
 
 ## Documentation
-Manual pages which are also distributed within the Fedora package can be found [[here|man]].
+Manual pages which are also distributed within the Fedora package can be found [[here|https://beakerlib.readthedocs.io/en/latest/manual.html]].
 
 ## Bugs
 [List of open bugs](https://bugzilla.redhat.com/buglist.cgi?bug_status=NEW&bug_status=ASSIGNED&bug_status=POST&bug_status=MODIFIED&bug_status=ON_DEV&bug_status=ON_QA&bug_status=VERIFIED&bug_status=RELEASE_PENDING&component=beakerlib&list_id=8030834&product=Fedora)
