@@ -1,0 +1,1 @@
+Documentation was moved to [readthedocs](https://beakerlib.readthedocs.io/en/latest/manual.html).https://beakerlib.readthedocs.io/en/latest/manual.html
